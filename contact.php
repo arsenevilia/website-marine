@@ -28,12 +28,22 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     respond(false, 'Method not allowed.', 405);
 }
 
+// Defaults work without any config file: mail is handed to the hosting's own
+// mail service (PHP mail()), no mailbox password needed. To send through SMTP
+// instead, create config.php from config.sample.php and fill in smtp_pass.
+$cfg = [
+    'to' => 'operations@maritorshipbrokers.com',
+    'from' => 'operations@maritorshipbrokers.com',
+    'from_name' => 'Maritor Website',
+    'smtp_pass' => '',
+    'min_seconds' => 3,
+    'max_per_hour_ip' => 5,
+];
 $configFile = __DIR__ . '/config.php';
-if (!is_file($configFile)) {
-    error_log('Maritor contact: config.php missing');
-    respond(false, 'The form is temporarily unavailable. Please try again later.', 500);
+if (is_file($configFile)) {
+    $cfg = array_merge($cfg, (array)(require $configFile));
 }
-$cfg = require $configFile;
+$useSmtp = !empty($cfg['smtp_host']) && !empty($cfg['smtp_pass']) && $cfg['smtp_pass'] !== 'CHANGE_ME';
 
 /* ---------- Anti-spam ---------- */
 // 1) honeypot
@@ -114,20 +124,40 @@ $html = '<div style="font-family:Arial,sans-serif;font-size:15px;color:#18213a">
       . '<div style="white-space:pre-wrap;background:#f4f6fa;padding:14px;border-radius:6px">' . $h($message) . '</div>'
       . '</div>';
 
-require __DIR__ . '/lib/SmtpMailer.php';
-
 try {
-    $mailer = new SmtpMailer(
-        $cfg['smtp_host'], (int)$cfg['smtp_port'], $cfg['smtp_user'], $cfg['smtp_pass'],
-        $cfg['smtp_secure'] ?? null
-    );
-    $mailer->send(
-        $cfg['from'], $cfg['from_name'], $cfg['to'],
-        $subjectLine, $text, $html,
-        $email !== '' ? $email : null, $name
-    );
+    if ($useSmtp) {
+        require __DIR__ . '/lib/SmtpMailer.php';
+        $mailer = new SmtpMailer(
+            $cfg['smtp_host'], (int)$cfg['smtp_port'], $cfg['smtp_user'], $cfg['smtp_pass'],
+            $cfg['smtp_secure'] ?? null
+        );
+        $mailer->send(
+            $cfg['from'], $cfg['from_name'], $cfg['to'],
+            $subjectLine, $text, $html,
+            $email !== '' ? $email : null, $name
+        );
+    } else {
+        // PHP mail(): no password, delivered by the hosting's mail service
+        $boundary = 'b_' . bin2hex(random_bytes(12));
+        $enc = fn(string $v) => preg_match('/[^\x20-\x7E]/', $v) ? '=?UTF-8?B?' . base64_encode($v) . '?=' : $v;
+        $headers = [
+            'From: ' . $enc($cfg['from_name']) . ' <' . $cfg['from'] . '>',
+            'MIME-Version: 1.0',
+            'Content-Type: multipart/alternative; boundary="' . $boundary . '"',
+        ];
+        if ($email !== '') {
+            $headers[] = 'Reply-To: ' . $enc($name) . ' <' . $email . '>';
+        }
+        $body = "--$boundary\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
+              . chunk_split(base64_encode($text))
+              . "--$boundary\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
+              . chunk_split(base64_encode($html))
+              . "--$boundary--";
+        $ok = mail($cfg['to'], $enc($subjectLine), $body, implode("\r\n", $headers), '-f' . $cfg['from']);
+        if (!$ok) { throw new RuntimeException('mail() returned false'); }
+    }
 } catch (Throwable $e) {
-    error_log('Maritor contact SMTP error: ' . $e->getMessage());
+    error_log('Maritor contact mail error: ' . $e->getMessage());
     respond(false, 'Sorry, the message could not be sent. Please try again in a moment.', 502);
 }
 
