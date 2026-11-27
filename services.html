@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=17">
+  <link rel="stylesheet" href="assets/css/style.css?v=18">
   <meta name="application-name" content="Maritor Shipbrokers">
   <meta name="twitter:card" content="summary_large_image">
   <meta property="og:locale" content="en_US">
@@ -30,9 +30,13 @@
 
   <header class="site-header" id="top">
     <div class="container">
-      <a class="brand" href="index.html" aria-label="Maritor — Home">
+      <a class="brand notranslate" translate="no" href="index.html" aria-label="Maritor — Home">
         <img src="assets/img/logo-white.svg" alt="Maritor" width="115" height="52">
       </a>
+      <div class="lang notranslate" translate="no">
+        <button class="lang__btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Change language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg><span class="lang__current">EN</span></button>
+        <ul class="lang__menu" role="menu"><li><button type="button" data-lang="en"><span class="lang__code">EN</span>English</button></li><li><button type="button" data-lang="uk"><span class="lang__code">UA</span>Українська</button></li><li><button type="button" data-lang="ru"><span class="lang__code">RU</span>Русский</button></li><li><button type="button" data-lang="de"><span class="lang__code">DE</span>Deutsch</button></li><li><button type="button" data-lang="fr"><span class="lang__code">FR</span>Français</button></li><li><button type="button" data-lang="es"><span class="lang__code">ES</span>Español</button></li><li><button type="button" data-lang="it"><span class="lang__code">IT</span>Italiano</button></li><li><button type="button" data-lang="el"><span class="lang__code">GR</span>Ελληνικά</button></li><li><button type="button" data-lang="tr"><span class="lang__code">TR</span>Türkçe</button></li><li><button type="button" data-lang="ar"><span class="lang__code">AR</span>العربية</button></li><li><button type="button" data-lang="zh-CN"><span class="lang__code">ZH</span>中文</button></li></ul>
+      </div>
       <button class="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span></button>
       <nav class="nav" id="site-nav" aria-label="Main">
         <ul class="nav__list">
@@ -125,6 +129,7 @@
     </div>
   </footer>
 
-  <script src="assets/js/main.js?v=8" defer></script>
+  <script src="assets/js/main.js?v=9" defer></script>
+  <div id="gt_el" class="gt-hidden" aria-hidden="true"></div>
 </body>
 </html>

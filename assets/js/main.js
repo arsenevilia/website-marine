@@ -243,3 +243,70 @@ try { if (!sessionStorage.getItem("maritorSessionStart")) sessionStorage.setItem
     setTimeout(function () { if (!modal.classList.contains("is-open")) open(); }, wait);
   }
 })();
+
+/* ---------- Language switcher (Google Translate) ---------- */
+(function () {
+  var box = document.querySelector(".lang");
+  if (!box) return;
+  var btn = box.querySelector(".lang__btn"), cur = box.querySelector(".lang__current");
+  var KEY = "maritorLang";
+
+  function getCookieLang() {
+    var m = document.cookie.match(/(?:^|;\s*)googtrans=\/[^/]+\/([^;]+)/);
+    return m ? decodeURIComponent(m[1]) : "en";
+  }
+  function label(code) {
+    var b = box.querySelector('[data-lang="' + code + '"] .lang__code');
+    return b ? b.textContent : "EN";
+  }
+  function mark(code) {
+    cur.textContent = label(code);
+    box.querySelectorAll("[data-lang]").forEach(function (el) { el.setAttribute("aria-current", el.dataset.lang === code ? "true" : "false"); });
+    document.documentElement.setAttribute("lang", code === "zh-CN" ? "zh" : code);
+    document.documentElement.setAttribute("dir", code === "ar" ? "rtl" : "ltr");
+  }
+  function setCookie(val) {
+    var host = location.hostname, parts = host.split("."), base = parts.length > 1 ? "." + parts.slice(-2).join(".") : host;
+    var exp = val ? "" : "; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+    document.cookie = "googtrans=" + (val || "") + "; path=/" + exp;
+    document.cookie = "googtrans=" + (val || "") + "; path=/; domain=" + base + exp;
+  }
+  function apply(code) {
+    try { localStorage.setItem(KEY, code); } catch (e) {}
+    if (code === "en") { setCookie(""); location.reload(); return; }
+    setCookie("/en/" + code);
+    var combo = document.querySelector(".goog-te-combo");
+    if (combo) { combo.value = code; combo.dispatchEvent(new Event("change")); mark(code); }
+    else { location.reload(); }
+  }
+
+  btn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    var open = box.classList.toggle("is-open");
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  document.addEventListener("click", function () { box.classList.remove("is-open"); btn.setAttribute("aria-expanded", "false"); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") box.classList.remove("is-open"); });
+  box.querySelectorAll("[data-lang]").forEach(function (el) {
+    el.addEventListener("click", function () { box.classList.remove("is-open"); apply(el.dataset.lang); });
+  });
+
+  mark(getCookieLang());
+
+  // Load Google Translate only when needed (a language other than English is active),
+  // or lazily after first interaction with the switcher.
+  var loaded = false;
+  window.gtInit = function () {
+    /* global google */
+    new google.translate.TranslateElement({ pageLanguage: "en", autoDisplay: false }, "gt_el");
+  };
+  function load() {
+    if (loaded) return; loaded = true;
+    var s = document.createElement("script");
+    s.src = "https://translate.google.com/translate_a/element.js?cb=gtInit";
+    s.async = true;
+    document.body.appendChild(s);
+  }
+  if (getCookieLang() !== "en") load();
+  btn.addEventListener("click", load, { once: true });
+})();
