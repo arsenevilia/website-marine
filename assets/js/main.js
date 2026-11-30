@@ -159,7 +159,7 @@ try { if (!sessionStorage.getItem("maritorSessionStart")) sessionStorage.setItem
 /* ---------- Home: scroll / swipe past the end goes to About us ---------- */
 (function () {
   if (!document.body.classList.contains("page-home")) return;
-  var target = "services.html", busy = false, startY = null;
+  var target = "/services", busy = false, startY = null;
   function atBottom() { return window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2; }
   function go() { if (busy) return; busy = true; document.body.style.transition = "opacity .35s"; document.body.style.opacity = "0"; setTimeout(function () { location.href = target; }, 300); }
   window.addEventListener("wheel", function (e) { if (e.deltaY > 30 && atBottom()) go(); }, { passive: true });
@@ -177,7 +177,7 @@ try { if (!sessionStorage.getItem("maritorSessionStart")) sessionStorage.setItem
 (function () {
   var body = document.body;
   if (body.classList.contains("page-home")) return;
-  var onContact = /contact\.html$/.test(location.pathname);
+  var onContact = /\/contact\/?$/.test(location.pathname);
   var arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   if (onContact) return;
 
@@ -196,12 +196,12 @@ try { if (!sessionStorage.getItem("maritorSessionStart")) sessionStorage.setItem
       '</div>' +
       '<div class="modal__body">' +
         '<ul class="modal__list">' +
-          '<li><a href="contact.html?service=chartering">Chartering Inquiry' + arrow + '</a></li>' +
-          '<li><a href="contact.html?service=security">Maritime Security' + arrow + '</a></li>' +
-          '<li><a href="contact.html?service=insurance">Marine Insurance' + arrow + '</a></li>' +
-          '<li><a href="contact.html?service=general">General Inquiry' + arrow + '</a></li>' +
+          '<li><a href="/contact?service=chartering">Chartering Inquiry' + arrow + '</a></li>' +
+          '<li><a href="/contact?service=security">Maritime Security' + arrow + '</a></li>' +
+          '<li><a href="/contact?service=insurance">Marine Insurance' + arrow + '</a></li>' +
+          '<li><a href="/contact?service=general">General Inquiry' + arrow + '</a></li>' +
         '</ul>' +
-        '<div class="modal__actions"><a class="btn btn--primary" href="contact.html">Contact us ' + arrow + '</a>' +
+        '<div class="modal__actions"><a class="btn btn--primary" href="/contact">Contact us ' + arrow + '</a>' +
         '<button class="modal__later" data-close>Maybe later</button></div>' +
       '</div>' +
     '</div>';
@@ -242,73 +242,4 @@ try { if (!sessionStorage.getItem("maritorSessionStart")) sessionStorage.setItem
     var wait = Math.max(0, 120000 - (Date.now() - start));
     setTimeout(function () { if (!modal.classList.contains("is-open")) open(); }, wait);
   }
-})();
-
-/* ---------- Language switcher (Google Translate) ---------- */
-(function () {
-  var box = document.querySelector(".lang");
-  if (!box) return;
-  var btn = box.querySelector(".lang__btn"), cur = box.querySelector(".lang__current");
-  var KEY = "maritorLang";
-
-  function getCookieLang() {
-    try { if (localStorage.getItem(KEY) === "ru") return "ru"; } catch (e) {}
-    var m = document.cookie.match(/(?:^|;\s*)googtrans=\/[^/]+\/([^;]+)/);
-    return m ? decodeURIComponent(m[1]) : "en";
-  }
-  function label(code) {
-    var b = box.querySelector('[data-lang="' + code + '"] .lang__code');
-    return b ? b.textContent : "EN";
-  }
-  function mark(code) {
-    cur.textContent = label(code);
-    box.querySelectorAll("[data-lang]").forEach(function (el) { el.setAttribute("aria-current", el.dataset.lang === code ? "true" : "false"); });
-    document.documentElement.setAttribute("lang", code === "zh-CN" ? "zh" : code);
-    document.documentElement.setAttribute("dir", code === "ar" ? "rtl" : "ltr");
-  }
-  function setCookie(val) {
-    var host = location.hostname, parts = host.split("."), base = parts.length > 1 ? "." + parts.slice(-2).join(".") : host;
-    var exp = val ? "" : "; expires=Thu, 01 Jan 1970 00:00:00 GMT";
-    document.cookie = "googtrans=" + (val || "") + "; path=/" + exp;
-    document.cookie = "googtrans=" + (val || "") + "; path=/; domain=" + base + exp;
-  }
-  function apply(code) {
-    try { localStorage.setItem(KEY, code); } catch (e) {}
-    if (code === "en" || code === "ru") { setCookie(""); location.reload(); return; }
-    setCookie("/en/" + code);
-    var combo = document.querySelector(".goog-te-combo");
-    if (combo) { combo.value = code; combo.dispatchEvent(new Event("change")); mark(code); }
-    else { location.reload(); }
-  }
-
-  btn.addEventListener("click", function (e) {
-    e.stopPropagation();
-    var open = box.classList.toggle("is-open");
-    btn.setAttribute("aria-expanded", open ? "true" : "false");
-  });
-  document.addEventListener("click", function () { box.classList.remove("is-open"); btn.setAttribute("aria-expanded", "false"); });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") box.classList.remove("is-open"); });
-  box.querySelectorAll("[data-lang]").forEach(function (el) {
-    el.addEventListener("click", function () { box.classList.remove("is-open"); apply(el.dataset.lang); });
-  });
-
-  mark(getCookieLang());
-
-  // Load Google Translate only when needed (a language other than English is active),
-  // or lazily after first interaction with the switcher.
-  var loaded = false;
-  window.gtInit = function () {
-    /* global google */
-    new google.translate.TranslateElement({ pageLanguage: "en", includedLanguages: "uk,ru,en", autoDisplay: false }, "gt_el");
-  };
-  function load() {
-    if (loaded) return; loaded = true;
-    var s = document.createElement("script");
-    s.src = "https://translate.google.com/translate_a/element.js?cb=gtInit";
-    s.async = true;
-    document.body.appendChild(s);
-  }
-  if (getCookieLang() !== "en" && getCookieLang() !== "ru") load();
-  if (getCookieLang() === "ru" && window.ruApply) window.ruApply();
-  btn.addEventListener("click", load, { once: true });
 })();
