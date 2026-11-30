@@ -299,7 +299,7 @@ try { if (!sessionStorage.getItem("maritorSessionStart")) sessionStorage.setItem
   var loaded = false;
   window.gtInit = function () {
     /* global google */
-    new google.translate.TranslateElement({ pageLanguage: "en", autoDisplay: false }, "gt_el");
+    new google.translate.TranslateElement({ pageLanguage: "en", includedLanguages: "uk,ru,en", autoDisplay: false }, "gt_el");
   };
   function load() {
     if (loaded) return; loaded = true;
