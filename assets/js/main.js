@@ -119,7 +119,7 @@ try { if (!sessionStorage.getItem("maritorSessionStart")) sessionStorage.setItem
 
   function setStatus(type, msg) {
     status.className = "form-status is-" + type;
-    status.textContent = msg;
+    status.textContent = window.MT ? window.MT(msg) : msg;
   }
 
   form.addEventListener("submit", function (e) {
@@ -133,7 +133,7 @@ try { if (!sessionStorage.getItem("maritorSessionStart")) sessionStorage.setItem
 
     button.disabled = true;
     var label = button.innerHTML;
-    button.textContent = "Sending…";
+    button.textContent = window.MT ? window.MT("Sending…") : "Sending…";
     status.className = "form-status";
 
     fetch(form.action, {
@@ -252,6 +252,7 @@ try { if (!sessionStorage.getItem("maritorSessionStart")) sessionStorage.setItem
   var KEY = "maritorLang";
 
   function getCookieLang() {
+    try { if (localStorage.getItem(KEY) === "ru") return "ru"; } catch (e) {}
     var m = document.cookie.match(/(?:^|;\s*)googtrans=\/[^/]+\/([^;]+)/);
     return m ? decodeURIComponent(m[1]) : "en";
   }
@@ -273,7 +274,7 @@ try { if (!sessionStorage.getItem("maritorSessionStart")) sessionStorage.setItem
   }
   function apply(code) {
     try { localStorage.setItem(KEY, code); } catch (e) {}
-    if (code === "en") { setCookie(""); location.reload(); return; }
+    if (code === "en" || code === "ru") { setCookie(""); location.reload(); return; }
     setCookie("/en/" + code);
     var combo = document.querySelector(".goog-te-combo");
     if (combo) { combo.value = code; combo.dispatchEvent(new Event("change")); mark(code); }
@@ -307,6 +308,7 @@ try { if (!sessionStorage.getItem("maritorSessionStart")) sessionStorage.setItem
     s.async = true;
     document.body.appendChild(s);
   }
-  if (getCookieLang() !== "en") load();
+  if (getCookieLang() !== "en" && getCookieLang() !== "ru") load();
+  if (getCookieLang() === "ru" && window.ruApply) window.ruApply();
   btn.addEventListener("click", load, { once: true });
 })();
